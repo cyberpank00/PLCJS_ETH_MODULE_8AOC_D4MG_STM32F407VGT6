@@ -1,6 +1,6 @@
 # PLCJS_ETH_MODULE_8AOC_D4MG_STM32F407VGT6
 
-**HW 1.1 / FW 1.5.** DAC OUT0..7 feed AO7..0; XTR111 OD high disables the output. Only DAC writes are reversed; calibration and diagnostics remain in terminal order. The faulty DC/DC batch is retired. Do not connect actuators before bench verification of CTRL and all eight outputs.
+**HW 1.2 / FW 1.5.** DAC OUT0..7 feed AO7..0; XTR111 OD high disables the output. Only DAC writes are reversed; calibration and diagnostics remain in terminal order. The faulty DC/DC batch is retired. Do not connect actuators before bench verification of CTRL and all eight outputs.
 
 Firmware for the PLCJS Ethernet module with 8 analog current outputs
 0–20 mA (4–20 mA NAMUR), based on `STM32F407VGT6`. **Sourcing** outputs: the
@@ -22,7 +22,7 @@ write-once calibration, compact register map) is inherited from `8AIC`.
 | DAC | `DAC80508ZRTET` — 8×16-bit, internal 2.5 V reference, 0…2.5 V, zero at power-up |
 | U/I converters | 8× `XTR111AIDGQR`, `R_SET = 1.1 kΩ 0.1 % 10 ppm` → `I = 10·V/R_SET`, 0…22.7 mA |
 | XTR111 control/status | `MCP23S17` SPI GPIO expander: ON (output enable), EF (error flag) |
-| Isolation | digital `CA-IS3741` / `CA-IS3722`; power `URB2424S-6WR3` with CTRL on the MCU |
+| Isolation | digital `CA-IS3741` / `CA-IS3722`; power `URB2424S-6WR3` with CTRL via Q19 |
 | Loop supply | isolated 24 VDC; the DAC and the expander are powered from the same rail |
 
 Pinout: SPI1 SCLK=PA5, MISO=PA6, MOSI=PB5. DAC_CS=PA12, MCP_CS=PD8,
@@ -43,10 +43,10 @@ stops answering (5 consecutive polls) the firmware power-cycles the rail (at
 most once per 10 s) and re-initialises; the same can be triggered manually
 with `HR118 = 0xA0FF`. All outputs are 0 mA for ~0.7 s during the cycle.
 
-**Before reordering HW 1.1:** [URB2424S-6WR3, page 1](https://files.trcelectronics.com/datasheets/urb-s-6-wr3.pdf)
-specifies CTRL 0..1.2 V = OFF, open or 3.5..12 V = ON. FW 1.5 still assumes low
-means ON. PB7 through R68 does not guarantee 3.5 V and R67 prevents a true
-open input during reset. Check the interface before changing polarity.
+**HW 1.2:** PB7 drives the Q19 (AO3400A) gate through R68 (1 kOhm).
+HIGH grounds CTRL and turns the [URB2424S-6WR3](https://files.trcelectronics.com/datasheets/urb-s-6-wr3.pdf) off.
+With PB7 low or in reset, R67 (10 kOhm) holds the gate low, releasing CTRL
+and enabling power. Verify reset transients on the bench.
 
 Channel LED: solid = enabled and output driven; off = disabled (or output
 removed by comms-loss OFF); fast blink (5 Hz) = fault (XTR111 EF: open loop /
@@ -158,7 +158,7 @@ cmake --build --preset Debug
 ```
 
 Identity — `Application/fw_header/fw_header.h`: `FW_PRODUCT_ID=0x504C0806`,
-`FW_HW_REVISION=0x0101`, `FW_VERSION_VALUE=0x0105`.
+`FW_HW_REVISION=0x0102`, `FW_VERSION_VALUE=0x0105`.
 
 ## Flashing
 

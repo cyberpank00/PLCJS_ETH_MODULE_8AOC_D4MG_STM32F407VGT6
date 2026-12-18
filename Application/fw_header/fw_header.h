@@ -58,7 +58,7 @@ typedef struct __attribute__((packed)) {
 #define FW_PRODUCT_ID    0x504C0806u  /* PL, 8ch, AO current */
 #endif
 #ifndef FW_HW_REVISION
-#define FW_HW_REVISION   0x0101u  /* hw:01.01 */
+#define FW_HW_REVISION   0x0102u  /* hw:01.02 */
 #endif
 #ifndef FW_VERSION_VALUE
 #define FW_VERSION_VALUE 0x0105u  /* fw:01.05 */

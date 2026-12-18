@@ -30,7 +30,7 @@
 /* Channel status LED blink half-period on fault, ms. */
 #define AOC_FAULT_BLINK_MS          100u
 
-/* HW 1.1: only DAC outputs are reversed. Keep status and calibration in AO order. */
+/* HW 1.2: only DAC outputs are reversed. Keep status and calibration in AO order. */
 static const uint8_t s_dac_map[AOC_CHANNEL_COUNT] = { 7u, 6u, 5u, 4u, 3u, 2u, 1u, 0u };
 
 typedef struct {

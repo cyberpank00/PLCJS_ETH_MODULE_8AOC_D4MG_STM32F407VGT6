@@ -53,12 +53,12 @@ board). Diff carefully afterwards.
 
 The `.ioc` mirrors the board GPIO, idle levels and SPI1 pins. SPI1 is owned by
 the register-level driver: do not add a generated `MX_SPI1_Init()` call.
-Target HW 1.1 only. The faulty DC/DC pilot batch is retired.
+Target HW 1.2. The faulty DC/DC pilot batch is retired.
 SCH_8AOC.pdf (2026-12-18), sheet 3: OUT0..7 feed AO7..0. FW 1.5 uses
 `s_dac_map` only on DAC writes; XTR111 OD is active high (disable).
 **Release blocker:** validate DC/DC control and output behavior on the bench.
-URB2424S-6WR3 CTRL low = OFF, open or 3.5..12 V = ON. Review R67/R68
-before reordering: a 3.3 V GPIO is not a guaranteed high for this converter.
+PB7 drives Q19 (AO3400A) via R68. HIGH grounds CTRL (OFF), LOW or reset
+releases CTRL (ON) through the gate pull-down R67. Verify reset transients.
 
 ## Module map (`Application/`)
 
@@ -123,7 +123,7 @@ Calibration direction differs from the input modules: here the coefficients
 
 ### Single sources of truth
 - **Module identity** — `Application/fw_header/fw_header.h`:
-  `FW_PRODUCT_ID = 0x504C0806`, `FW_HW_REVISION = 0x0101`,
+  `FW_PRODUCT_ID = 0x504C0806`, `FW_HW_REVISION = 0x0102`,
   `FW_VERSION_VALUE = 0x0105`.
 - **Firmware version over Modbus** — IR120/IR121 derive from `FW_VERSION_VALUE`.
 - **Register map** — the header comment of `modbus_app.h`, mirrored by the
@@ -277,7 +277,7 @@ bytes hold the no-init boot-request cell at `0x2001FFF0`
 | `PLCJS_ETH_MODULE_4RTD_D4MG_...` | 4x RTD, `0x504C0403` / `0x04D1`. |
 | `PLCJS_ETH_MODULE_12DI_D4MG_...` | 12 discrete inputs, `0x504C1201` / `0x12D1`. Origin of the shared subsystems. |
 | `PLCJS_ETH_MODULE_12DQ_D4MG_...` | 12 discrete outputs, `0x504C1202` / `0x12D0`. Origin of the comms-loss idea. |
-| `BOOTLOADER_PLCJS_ETH_MODULE_STM32F407VGT6` | Shared bootloader. Owns `flash_map.h`, `app_validate.h`, `scripts/variants.csv` (`8aoc,0x504C0806,0x010101`). |
+| `BOOTLOADER_PLCJS_ETH_MODULE_STM32F407VGT6` | Shared bootloader. Owns `flash_map.h`, `app_validate.h`, `scripts/variants.csv` (`8aoc,0x504C0806,0x010200`). |
 | `PLCJS_Module_ModbusTool` | Qt6/C++17 desktop client. `build8AOC()` in `src/maps/ModuleMaps.cpp` mirrors this module's register map. |
 
 **`Application/` subsystems are copy-pasted between firmware variants, not shared
