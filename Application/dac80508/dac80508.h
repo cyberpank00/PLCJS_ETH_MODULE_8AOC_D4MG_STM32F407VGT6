@@ -6,7 +6,7 @@
   *
   *  Wiring on the 8AOC board: the DAC sits on the isolated, loop-powered side
   *  (3V3_DAC from the URB2424S rail), SPI1 through the CA-IS37xx isolators,
-  *  CS = DAC_CS. OUTn feeds the SET input of XTR111 channel n; with
+  *  CS = DAC_CS. OUTn feeds VIN of XTR111 channel (7 - n); with
   *  R_SET = 1.1 kΩ the transmitter sources  I = 10 · V_OUT / R_SET, so the
   *  0…2.5 V DAC span maps onto 0…22.7 mA.
   *

@@ -51,6 +51,15 @@ of which carry hand edits outside `USER CODE` guards (notably
 / `Core/Src/gpio.c`, which was edited by hand and **not** regenerated for this
 board). Diff carefully afterwards.
 
+The `.ioc` mirrors the board GPIO, idle levels and SPI1 pins. SPI1 is owned by
+the register-level driver: do not add a generated `MX_SPI1_Init()` call.
+Target HW 1.1 only. The faulty DC/DC pilot batch is retired.
+SCH_8AOC.pdf (2026-12-18), sheet 3: OUT0..7 feed AO7..0. FW 1.5 uses
+`s_dac_map` only on DAC writes; XTR111 OD is active high (disable).
+**Release blocker:** validate DC/DC control and output behavior on the bench.
+URB2424S-6WR3 CTRL low = OFF, open or 3.5..12 V = ON. Review R67/R68
+before reordering: a 3.3 V GPIO is not a guaranteed high for this converter.
+
 ## Module map (`Application/`)
 
 | Module | Responsibility |
@@ -115,7 +124,7 @@ Calibration direction differs from the input modules: here the coefficients
 ### Single sources of truth
 - **Module identity** — `Application/fw_header/fw_header.h`:
   `FW_PRODUCT_ID = 0x504C0806`, `FW_HW_REVISION = 0x0101`,
-  `FW_VERSION_VALUE = 0x0104`.
+  `FW_VERSION_VALUE = 0x0105`.
 - **Firmware version over Modbus** — IR120/IR121 derive from `FW_VERSION_VALUE`.
 - **Register map** — the header comment of `modbus_app.h`, mirrored by the
   `MB_*` constants. Keep comment and constants in step.
@@ -129,7 +138,7 @@ Calibration direction differs from the input modules: here the coefficients
 ### Version policy — bump the minor on every change
 
 **Mandatory.** Every change to firmware behaviour ships with `FW_VERSION_VALUE`
-in `fw_header.h` incremented by one minor (`0x0104` → `0x0105`).
+in `fw_header.h` incremented by one minor (`0x0105` → `0x0106`).
 
 - Minor bump: any firmware-only change.
 - Major bump: only together with a `FW_HW_REVISION` major change (MCU pinout).

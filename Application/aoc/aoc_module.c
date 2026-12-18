@@ -30,6 +30,9 @@
 /* Channel status LED blink half-period on fault, ms. */
 #define AOC_FAULT_BLINK_MS          100u
 
+/* HW 1.1: only DAC outputs are reversed. Keep status and calibration in AO order. */
+static const uint8_t s_dac_map[AOC_CHANNEL_COUNT] = { 7u, 6u, 5u, 4u, 3u, 2u, 1u, 0u };
+
 typedef struct {
     GPIO_TypeDef* port;
     uint16_t      pin;
@@ -207,7 +210,7 @@ static void apply_outputs(void)
         for (uint8_t ch = 0; ch < AOC_CHANNEL_COUNT; ch++) {
             const uint16_t code = s_status[ch].dac_code;
             if (s_force_all || code != s_last_code[ch]) {
-                dac80508_set_code(ch, code);
+                dac80508_set_code(s_dac_map[ch], code);
                 s_last_code[ch] = code;
             }
         }

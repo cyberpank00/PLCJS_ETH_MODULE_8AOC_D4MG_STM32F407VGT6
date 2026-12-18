@@ -15,9 +15,8 @@
   *      GPB4 AO1_ON  GPB5 AO1_EF  GPB6 AO0_ON  GPB7 AO0_EF
   *
   *  EF is the XTR111 open-drain error flag (10 k pull-up): LOW = fault (open
-  *  loop / output out of compliance / over-temperature). ON drives the
-  *  channel's output-disable network through a P-MOSFET; the active level is
-  *  MCP23S17_ON_ACTIVE_HIGH (flip on hardware if inverted).
+  *  loop / output out of compliance / over-temperature). AOx_ON drives
+  *  XTR111 OD directly: HIGH disables the channel, LOW enables it.
   *
   *  The public API works in *channel* space (bit n = AOn); the port/bit
   *  scramble above is handled internally.
@@ -35,8 +34,7 @@ extern "C" {
 
 #define MCP23S17_CHANNEL_COUNT      8u
 
-/* 1: driving the ON line high enables the XTR111 output. */
-#define MCP23S17_ON_ACTIVE_HIGH     1
+#define MCP23S17_ON_ACTIVE_HIGH     0
 
 /* Register addresses (IOCON.BANK = 0, interleaved A/B). */
 #define MCP23S17_REG_IODIRA         0x00u

@@ -76,15 +76,12 @@ void Error_Handler(void);
 #define MCP_CS_Pin          GPIO_PIN_8
 #define MCP_CS_GPIO_Port    GPIOD
 
-/* Isolated 24 V loop supply (URB2424S-6WR3) enable, via a PNP inverter to the
- * converter's CTRL pin. The DAC and the GPIO expander are powered from this
- * rail too, so it must be on before they are configured. */
+/* Isolated 24 V loop supply (URB2424S-6WR3) for DAC and expander.
+ * HW 1.1: PB7 -> R68 (1 kOhm) -> CTRL, R67 pulls PB7 down (10 kOhm). */
 #define PVD_CTRL_Pin        GPIO_PIN_7
 #define PVD_CTRL_GPIO_Port  GPIOB
-/* MCU level that turns the loop supply ON. PB7 drives the base of a PNP
- * (BC858) through 2k2; the converter's CTRL pin is pulled to the "off" state
- * by 10k otherwise, so the PNP must conduct (base LOW) to enable. If the rail
- * turns out inverted on hardware, flip these two lines only. */
+/* FW 1.4 legacy assumption, NOT validated for HW 1.1. URB CTRL low is
+ * OFF; ON requires open or 3.5..12 V. Check the interface before release. */
 #define PVD_CTRL_ON_LEVEL   GPIO_PIN_RESET
 #define PVD_CTRL_OFF_LEVEL  GPIO_PIN_SET
 

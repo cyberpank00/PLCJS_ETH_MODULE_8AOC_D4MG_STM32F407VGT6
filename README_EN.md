@@ -1,5 +1,7 @@
 # PLCJS_ETH_MODULE_8AOC_D4MG_STM32F407VGT6
 
+**HW 1.1 / FW 1.5.** DAC OUT0..7 feed AO7..0; XTR111 OD high disables the output. Only DAC writes are reversed; calibration and diagnostics remain in terminal order. The faulty DC/DC batch is retired. Do not connect actuators before bench verification of CTRL and all eight outputs.
+
 Firmware for the PLCJS Ethernet module with 8 analog current outputs
 0–20 mA (4–20 mA NAMUR), based on `STM32F407VGT6`. **Sourcing** outputs: the
 module powers the loop from an isolated 24 V supply.
@@ -41,9 +43,10 @@ stops answering (5 consecutive polls) the firmware power-cycles the rail (at
 most once per 10 s) and re-initialises; the same can be triggered manually
 with `HR118 = 0xA0FF`. All outputs are 0 mA for ~0.7 s during the cycle.
 
-`PVD_CTRL` polarity (`PVD_CTRL_ON_LEVEL`, `main.h`) and the ON line polarity
-(`MCP23S17_ON_ACTIVE_HIGH`, `mcp23s17.h`) are constants to be verified on the
-board.
+**Before reordering HW 1.1:** [URB2424S-6WR3, page 1](https://files.trcelectronics.com/datasheets/urb-s-6-wr3.pdf)
+specifies CTRL 0..1.2 V = OFF, open or 3.5..12 V = ON. FW 1.5 still assumes low
+means ON. PB7 through R68 does not guarantee 3.5 V and R67 prevents a true
+open input during reset. Check the interface before changing polarity.
 
 Channel LED: solid = enabled and output driven; off = disabled (or output
 removed by comms-loss OFF); fast blink (5 Hz) = fault (XTR111 EF: open loop /
@@ -155,7 +158,7 @@ cmake --build --preset Debug
 ```
 
 Identity — `Application/fw_header/fw_header.h`: `FW_PRODUCT_ID=0x504C0806`,
-`FW_HW_REVISION=0x0101`, `FW_VERSION_VALUE=0x0104`.
+`FW_HW_REVISION=0x0101`, `FW_VERSION_VALUE=0x0105`.
 
 ## Flashing
 
